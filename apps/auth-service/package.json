@@ -106,10 +106,30 @@
           "build",
           "prune"
         ]
+      },
+      "db-generate": {
+        "executor": "nx:run-commands",
+        "options": {
+         "command": "drizzle-kit generate --config=./apps/auth-service/drizzle.config.ts"
+        }
+      },
+        "db-migrate": {
+        "executor": "nx:run-commands",
+        "options": {
+         "command": "drizzle-kit migrate --config=./apps/auth-service/drizzle.config.ts"
+        }
       }
     }
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "dotenv": "^17.2.3",
+    "drizzle-orm": "^0.45.1",
+    "express": "^4.21.2",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.16.0",
+    "drizzle-kit": "^0.31.8",
+    "tsx": "^4.21.0"
   }
 }

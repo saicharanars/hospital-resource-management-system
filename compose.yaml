@@ -1,0 +1,27 @@
+services:
+  auth-service-db:
+    image: postgres:14-bookworm  # alpine is smaller and faster
+    environment:
+      POSTGRES_USER: ${AUTH_DB_USER:-authuser}
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:-authpassword}
+      POSTGRES_DB: ${AUTH_DB_NAME:-authdatabase}
+    ports:
+      - '5433:5432'  # Host port 5433 avoids conflicts with other PG instances
+    volumes:
+      - auth-service-db-volume:/var/lib/postgresql/data
+    networks:
+      - hospital-network
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${AUTH_DB_USER:-authuser}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+networks:
+  hospital-network:
+    driver: bridge
+
+volumes:
+  auth-service-db-volume:
+    name: hospital-auth-db-data  # Named volume for easier management
