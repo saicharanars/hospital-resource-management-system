@@ -22,6 +22,8 @@
     "name": "common"
   },
   "dependencies": {
+    "@types/nodemailer": "^7.0.4",
+    "nodemailer": "^7.0.12",
     "tslib": "^2.3.0",
     "zod": "^4.2.1"
   }

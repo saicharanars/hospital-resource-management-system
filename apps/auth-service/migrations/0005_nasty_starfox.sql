@@ -1,0 +1,1 @@
+ALTER TABLE "tokens" ADD COLUMN "family_id" uuid NOT NULL;

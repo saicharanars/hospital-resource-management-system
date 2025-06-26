@@ -1,4 +1,4 @@
-import ApiError from './apierrorclass.js'
+import {ApiError} from './apierrorclass.js'
 // 400 Bad Request
 export class ValidationError extends ApiError {
   constructor(message = 'Invalid input data') {

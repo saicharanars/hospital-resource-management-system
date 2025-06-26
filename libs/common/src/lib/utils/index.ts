@@ -1,3 +1,5 @@
 export * from './apierrorclass.js'
 export * from './asynhandler.js'
 export * from './customerrors.js'
+export * from './zod.errorclass.js'
+export * from './mailer.js'

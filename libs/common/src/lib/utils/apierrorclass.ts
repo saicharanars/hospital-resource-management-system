@@ -1,4 +1,4 @@
-class ApiError extends Error {
+export class ApiError extends Error {
   public readonly statusCode: number;
   public readonly errorCode: string;
 
@@ -8,13 +8,11 @@ class ApiError extends Error {
     this.errorCode = errorCode;
     Error.captureStackTrace(this, this.constructor);
   }
-
   toJSON() {
     return {
-      statusCode: this.statusCode,
       message: this.message,
       errorCode: this.errorCode,
+      statusCode: this.statusCode,
     };
   }
 }
-export default ApiError;

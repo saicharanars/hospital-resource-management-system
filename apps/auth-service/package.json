@@ -110,24 +110,32 @@
       "db-generate": {
         "executor": "nx:run-commands",
         "options": {
-         "command": "drizzle-kit generate --config=./apps/auth-service/drizzle.config.ts"
+          "command": "drizzle-kit generate --config=./apps/auth-service/drizzle.config.ts"
         }
       },
-        "db-migrate": {
+      "db-migrate": {
         "executor": "nx:run-commands",
         "options": {
-         "command": "drizzle-kit migrate --config=./apps/auth-service/drizzle.config.ts"
+          "command": "drizzle-kit migrate --config=./apps/auth-service/drizzle.config.ts"
         }
       }
     }
   },
   "dependencies": {
+    "@types/nodemailer": "^7.0.4",
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
     "dotenv": "^17.2.3",
     "drizzle-orm": "^0.45.1",
     "express": "^4.21.2",
+    "handlebars": "^4.7.8",
+    "jsonwebtoken": "^9.0.3",
+    "nodemailer": "^7.0.12",
     "pg": "^8.16.3"
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/pg": "^8.16.0",
     "drizzle-kit": "^0.31.8",
     "tsx": "^4.21.0"
