@@ -2,8 +2,10 @@ import { Request, Response } from 'express';
 import UserService from './user.service';
 import {
   CreateUserType,
+  InternalError,
   SigninUserType,
   UnauthorizedError,
+  ValidationError,
 } from '@/hrms-server/common';
 
 const signup = async (req: Request, res: Response) => {
@@ -67,5 +69,56 @@ const logout = async (req: Request, res: Response) => {
   await userservice.logout(refreshToken);
   res.status(200).json({ message: 'logged out successfully' });
 };
-
-export { signup, signin, verify, refreshToken, logout };
+const forgotPassword = async (req: Request, res: Response) => {
+  const { email } = req.body;
+  if (!email) {
+    throw new UnauthorizedError('please login');
+  }
+  const userservice = new UserService();
+  const result = await userservice.forgotPassword(email);
+  if (!result) {
+    throw new InternalError('failed to create forget password');
+  }
+  res
+    .status(201)
+    .json({ message: 'forget password otp has been sent successfully' });
+};
+const resetPassword = async (req: Request, res: Response) => {
+  const { forgotpasswordid } = req.params;
+  const { password, otp } = req.body;
+  if (!password || !forgotpasswordid) {
+    throw new ValidationError('please check your password input or requesy');
+  }
+  const userservice = new UserService();
+  const result = await userservice.resetPassword(
+    password,
+    forgotpasswordid,
+    otp
+  );
+  if (!result) {
+    throw new InternalError('failed to update password');
+  }
+  res.status(201).json({ message: 'password has been updated successfully' });
+};
+const updatePassword = async (req: Request, res: Response) => {
+  const { updatepasswordid } = req.params;
+  if (!updatepasswordid) {
+    throw new ValidationError('please check your password input or request');
+  }
+  const userservice = new UserService();
+  const result = await userservice.updatePassword(updatepasswordid);
+  if (!result) {
+    throw new InternalError('failed to update password');
+  }
+  res.status(200).send(result);
+};
+export {
+  signup,
+  signin,
+  verify,
+  refreshToken,
+  logout,
+  forgotPassword,
+  resetPassword,
+  updatePassword,
+};

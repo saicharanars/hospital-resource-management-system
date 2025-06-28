@@ -43,6 +43,34 @@
       "when": 1766896231829,
       "tag": "0005_nasty_starfox",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1766912952327,
+      "tag": "0006_far_black_panther",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1766913576495,
+      "tag": "0007_tan_black_tarantula",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1766913670975,
+      "tag": "0008_neat_nova",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1766988354959,
+      "tag": "0009_happy_bushwacker",
+      "breakpoints": true
     }
   ]
 }

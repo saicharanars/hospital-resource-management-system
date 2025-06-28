@@ -1,0 +1,1 @@
+ALTER TABLE "forgotPassword" ADD COLUMN "used" boolean DEFAULT false NOT NULL;

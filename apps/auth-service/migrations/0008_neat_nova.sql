@@ -1,0 +1,1 @@
+ALTER TABLE "forgotPassword" ALTER COLUMN "token" SET DATA TYPE varchar(6);

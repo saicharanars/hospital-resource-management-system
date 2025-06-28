@@ -22,6 +22,29 @@ export const usersTable = pgTable('users', {
   verified: boolean(),
   verificationtoken: varchar({ length: 64 }),
 });
+
+export const forgotPasswordTable = pgTable(
+  'forgotPassword',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull(),
+    token: varchar({ length: 6 }).notNull(),
+    expiresAt: timestamp('expires_at').notNull(),
+    used: boolean().notNull().default(false),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  },
+  (table) => ({
+    userIdIdx: index('forgotpassword_user_id_idx').on(table.userId),
+    idIdx: index('forgotpassword_id_idx').on(table.id),
+    userFk: foreignKey({
+      columns: [table.userId],
+      foreignColumns: [usersTable.id],
+      name: 'forgotpassword_user_fk',
+    }).onDelete('cascade'),
+  })
+);
+
 export const tokensTable = pgTable(
   'tokens',
   {
@@ -49,7 +72,8 @@ export const tokensTable = pgTable(
 );
 
 export const usersRelations = relations(usersTable, ({ many }) => ({
-  tokens: many(tokensTable), // Changed from 'posts' to 'tokens'
+  tokens: many(tokensTable),
+  forgotpasswords: many(forgotPasswordTable),
 }));
 
 export const tokensRelations = relations(tokensTable, ({ one }) => ({
@@ -58,3 +82,13 @@ export const tokensRelations = relations(tokensTable, ({ one }) => ({
     references: [usersTable.id],
   }),
 }));
+
+export const forgotPasswordRelations = relations(
+  forgotPasswordTable,
+  ({ one }) => ({
+    user: one(usersTable, {
+      fields: [forgotPasswordTable.userId],
+      references: [usersTable.id],
+    }),
+  })
+);

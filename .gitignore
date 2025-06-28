@@ -42,3 +42,8 @@ Thumbs.db
 .nx/workspace-data
 
 test-output
+.vscode/settings.json
+users.http
+.env
+.env
+.env
