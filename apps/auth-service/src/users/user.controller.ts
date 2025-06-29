@@ -112,6 +112,52 @@ const updatePassword = async (req: Request, res: Response) => {
   }
   res.status(200).send(result);
 };
+const google = async (req: Request, res: Response) => {
+  const userService = new UserService();
+  const result = await userService.googleauth();
+  res.cookie('google_oauth_state', result.state, {
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    path: '/',
+  });
+  res.cookie('google_oauth_codeverifier', result.codeverifier, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    path: '/',
+  });
+  res.redirect(result.url);
+};
+const googlecallback = async (req: Request, res: Response) => {
+  const { code } = req.query;
+  const stateCookie = req.cookies['google_oauth_state'];
+  const codeVerifierCookie = req.cookies['google_oauth_codeverifier'];
+  const state = req.query.state?.toString() ?? null;
+  if (
+    !state ||
+    !stateCookie ||
+    state !== stateCookie ||
+    !code ||
+    !codeVerifierCookie
+  ) {
+    throw new ValidationError('Invalid state or code');
+  }
+  const userService = new UserService();
+  const { access_token, refresh_token } = await userService.googlecallback(
+    code as string,
+    codeVerifierCookie
+  );
+  res.cookie('refreshToken', refresh_token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: 'strict',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    path: '/auth/refresh',
+  });
+  res.status(200).json({ access_token: access_token });
+};
 export {
   signup,
   signin,
@@ -121,4 +167,6 @@ export {
   forgotPassword,
   resetPassword,
   updatePassword,
+  google,
+  googlecallback,
 };

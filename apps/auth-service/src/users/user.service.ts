@@ -7,8 +7,10 @@ import {
   UnauthorizedError,
   UserType,
   ValidationError,
+  googleOauthStateType,
   mailer,
   refreshTokenType,
+  getTokenType,
 } from '@/hrms-server/common';
 import db from '../database/db';
 import {
@@ -20,21 +22,29 @@ import * as bcrypt from 'bcrypt';
 import * as jwt from 'jsonwebtoken';
 import { eq } from 'drizzle-orm';
 import crypto, { createHash, randomBytes } from 'crypto';
+import { Google } from 'arctic';
+import * as arctic from 'arctic';
 
-const secretKey = process.env.JWT_SECRET_KEY;
-const apiurl = process.env.API_URL;
-const smtpmailid = process.env.SMTP_MAIL_ID;
-if (!secretKey || !smtpmailid || !apiurl) {
-  throw new InternalError(
-    'JWT_SECRET_KEY or smtpmailid or apiurl is not defined '
-  );
+function getEnvVar(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Environment variable ${name} is not defined`);
+  }
+  return value;
 }
+const secretKey = getEnvVar('JWT_SECRET_KEY');
+const apiurl = getEnvVar('API_URL');
+const smtpmailid = getEnvVar('SMTP_MAIL_ID');
+const clientId = getEnvVar('GOOGLE_CLIENT_ID');
+const clientSecret = getEnvVar('GOOGLE_CLIENT_SECRET');
 
 class UserService {
   private database: typeof db;
   private readonly secretkey: string;
   private readonly smtpmailId: string;
   private readonly apiurl: string;
+  private readonly redirecturi: string;
+  public google: Google;
 
   constructor(database: typeof db = db) {
     this.database = database;
@@ -44,6 +54,8 @@ class UserService {
     this.smtpmailId = smtpmailid!;
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     this.apiurl = apiurl!;
+    this.redirecturi = `${apiurl}/users/google/callback`;
+    this.google = new Google(clientId, clientSecret, this.redirecturi);
   }
   async findUser(email: string) {
     const users = await this.database
@@ -59,7 +71,45 @@ class UserService {
     const user = users[0];
     return user;
   }
+  private async gettokens(
+    payload: getTokenType
+  ): Promise<{ access_token: string; refresh_token: string }> {
+    const user = {
+      id: payload.id,
+      role: payload.role,
+    };
+    const familyId = randomBytes(16).toString('hex');
+    const refreshTokenId = randomBytes(32).toString('hex');
+    const access_token = jwt.sign(user, this.secretkey, {
+      expiresIn: '15m',
+    });
+    const refresh_token = jwt.sign(
+      { ...user, jti: refreshTokenId, familyId },
+      this.secretkey,
+      {
+        expiresIn: '7d',
+      }
+    );
+    const decoded = jwt.decode(refresh_token);
+    if (!decoded || typeof decoded === 'string') {
+      throw new Error('Invalid token format');
+    }
+    const token_values = decoded as refreshTokenType;
+    await this.database.insert(tokensTable).values({
+      tokenHash: createHash('sha256').update(token_values.jti).digest('hex'),
 
+      userId: user.id,
+      familyId: token_values.familyId,
+
+      used: false,
+
+      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    });
+    return {
+      access_token,
+      refresh_token,
+    };
+  }
   public async createuser(userData: CreateUserType): Promise<UserType> {
     const { email, name, password, role } = userData;
 
@@ -210,6 +260,45 @@ class UserService {
       updatedAt: newUser.updatedAt.toISOString(),
     };
   }
+private async fetchGoogleUserInfo(accessToken: string): Promise<{
+  id: string;
+  email: string;
+  name: string;
+}> {
+  const response = await fetch(
+    'https://www.googleapis.com/oauth2/v2/userinfo',
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(`Google API error: ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  if (
+    !data ||
+    typeof data !== 'object' ||
+    !('id' in data) ||
+    typeof data.id !== 'string' ||
+    !('email' in data) ||
+    typeof data.email !== 'string' ||
+    !('name' in data) ||
+    typeof data.name !== 'string'
+  ) {
+    throw new Error('Invalid user info response from Google');
+  }
+
+  return {
+    id: data.id, 
+    email: data.email,
+    name: data.name,
+  };
+}
 
   async checkPassword(
     plainPassword: string,
@@ -241,33 +330,8 @@ class UserService {
         id: founduser.id,
         role: founduser.role,
       };
-      const familyId = randomBytes(16).toString('hex');
-      const refreshTokenId = randomBytes(32).toString('hex');
-      const access_token = jwt.sign(payload, this.secretkey, {
-        expiresIn: '15m',
-      });
-      const refresh_token = jwt.sign(
-        { ...payload, jti: refreshTokenId, familyId },
-        this.secretkey,
-        {
-          expiresIn: '7d',
-        }
-      );
-      const decoded = jwt.decode(refresh_token);
-      if (!decoded || typeof decoded === 'string') {
-        throw new Error('Invalid token format');
-      }
-      const token_values = decoded as refreshTokenType;
-      await this.database.insert(tokensTable).values({
-        tokenHash: createHash('sha256').update(token_values.jti).digest('hex'),
+      const { access_token, refresh_token } = await this.gettokens(payload);
 
-        userId: founduser.id,
-        familyId: token_values.familyId,
-
-        used: false,
-
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-      });
       return {
         access_token,
         refresh_token,
@@ -672,6 +736,56 @@ class UserService {
   `;
 
     return linkHtml;
+  }
+  async googleauth(): Promise<googleOauthStateType> {
+    const state = arctic.generateState();
+    const codeVerifier = arctic.generateCodeVerifier();
+    const scopes = ['profile', 'email'];
+    const url = this.google.createAuthorizationURL(state, codeVerifier, scopes);
+
+    return { state, codeverifier: codeVerifier, url: url.toString() };
+  }
+  async googlecallback(
+    code: string,
+    codeVerifier: string
+  ): Promise<{ access_token: string; refresh_token: string }> {
+    const tokens = await this.google.validateAuthorizationCode(
+      code,
+      codeVerifier
+    );
+    if (!tokens.accessToken) {
+      throw new Error('No access token received from Google');
+    }
+
+    const userInfo = await this.fetchGoogleUserInfo(tokens.accessToken());
+
+    const existinguser = await this.database
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.email, userInfo.email))
+      .limit(1);
+    const password = 'Abc12453abc';
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const userdata = {
+      name: userInfo.name,
+      email: userInfo.email,
+      password: hashedPassword,
+      verified: true,
+    };
+    let user = existinguser[0];
+    if (!user) {
+      const [newuser] = await this.database
+        .insert(usersTable)
+        .values({ ...userdata, role: 'patient' })
+        .returning();
+      user = newuser;
+    }
+    const payload = {
+      id: user.id,
+      role: user.role,
+    };
+    const apptokens = await this.gettokens(payload);
+    return apptokens;
   }
 }
 

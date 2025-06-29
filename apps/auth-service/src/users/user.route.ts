@@ -9,7 +9,7 @@ import {
   validateRequest,
   verifyquery,
 } from '@/hrms-server/common';
-import { forgotPassword, logout, refreshToken, resetPassword, signin, signup, updatePassword, verify } from './user.controller';
+import { forgotPassword, google, googlecallback, logout, refreshToken, resetPassword, signin, signup, updatePassword, verify } from './user.controller';
 
 const userroute: Router = Router();
 
@@ -39,5 +39,7 @@ userroute.post('/resetpassword/:forgotpasswordid',validateRequest({
 userroute.get('/updatepassword/:updatepasswordid',validateRequest({
   params:updatepasswordparams
 }), asyncHandler(updatePassword))
+userroute.get('/google',asyncHandler(google))
+userroute.get('/google/callback',asyncHandler(googlecallback))
 
 export default userroute;

@@ -14,6 +14,7 @@ const user = z.object({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
+const gettoken = user.pick({ id: true, role: true });
 const verifyquery = z.object({
   token: z.string(),
   email: z.email(),
@@ -23,6 +24,11 @@ const forgetpasswordbody = user.pick({
 });
 const updatepasswordparams = z.object({
   updatepasswordid: z.string(),
+});
+const googleauthstate = z.object({
+  state: z.string(),
+  codeverifier: z.string(),
+  url: z.string(),
 });
 const resetpasswordbody = user
   .pick({
@@ -55,18 +61,21 @@ type CreateUserType = z.infer<typeof createUser>;
 type SigninUserType = z.infer<typeof signinUser>;
 type accesstokenType = z.infer<typeof accessToken>;
 type refreshTokenType = z.infer<typeof refreshtoken>;
-
+type googleOauthStateType = z.infer<typeof googleauthstate>;
+type getTokenType = z.infer<typeof gettoken>;
 export {
   user,
   createUser,
   verifyquery,
   signinUser,
+  googleauthstate,
   refreshtoken,
   accessToken,
   forgetpasswordbody,
   refresh_token_body,
   resetpasswordbody,
   updatepasswordparams,
+  gettoken,
 };
 export type {
   UserType,
@@ -74,4 +83,6 @@ export type {
   SigninUserType,
   refreshTokenType,
   accesstokenType,
+  googleOauthStateType,
+  getTokenType,
 };
