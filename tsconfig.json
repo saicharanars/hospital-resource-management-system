@@ -11,6 +11,12 @@
     },
     {
       "path": "./libs/common"
+    },
+    {
+      "path": "./apps/appointment-service-e2e"
+    },
+    {
+      "path": "./apps/appointment-service"
     }
   ]
 }

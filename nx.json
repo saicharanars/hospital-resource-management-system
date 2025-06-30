@@ -40,7 +40,10 @@
       "options": {
         "targetName": "test"
       },
-      "exclude": ["apps/auth-service-e2e/**/*"]
+      "exclude": [
+        "apps/auth-service-e2e/**/*",
+        "apps/appointment-service-e2e/**/*"
+      ]
     },
     {
       "plugin": "@nx/docker",
