@@ -17,6 +17,14 @@ services:
       timeout: 5s
       retries: 5
     restart: unless-stopped
+  appointment-service-db:
+    image: bitnami/mongodb:latest
+    ports:
+      - '27017:27017'
+    environment:
+      MONGODB_DATABASE: appointment-service-db
+    volumes:
+      - appointment-service-db-volume:/bitnami/mongodb
 
 networks:
   hospital-network:
@@ -25,3 +33,5 @@ networks:
 volumes:
   auth-service-db-volume:
     name: hospital-auth-db-data  # Named volume for easier management
+  appointment-service-db-volume:
+    name: appointment-service-db-data

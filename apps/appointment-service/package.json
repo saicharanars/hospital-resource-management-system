@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "nx": {
-    "name": "appointment-service",
+    "name": "@hrms-server/appointment-service",
     "targets": {
       "build": {
         "executor": "@nx/esbuild:esbuild",
@@ -85,15 +85,15 @@
           "build"
         ],
         "options": {
-          "buildTarget": "appointment-service:build",
+          "buildTarget": "@hrms-server/appointment-service:build",
           "runBuildTargetDependencies": false
         },
         "configurations": {
           "development": {
-            "buildTarget": "appointment-service:build:development"
+            "buildTarget": "@hrms-server/appointment-service:build:development"
           },
           "production": {
-            "buildTarget": "appointment-service:build:production"
+            "buildTarget": "@hrms-server/appointment-service:build:production"
           }
         }
       },
