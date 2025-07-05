@@ -13,6 +13,7 @@ import {
 import mongoose from 'mongoose';
 import cookieParser from 'cookie-parser';
 import doctoravailabilityroute from './src/doctoravailabilty/doctoravailability.router';
+import doctorappointmentroute from './src/appointments/appointment.route';
 const host = process.env.HOST ?? 'localhost';
 const port = process.env.PORT ? Number(process.env.PORT) : 4002;
 if (!process.env.APPOINTMENT_SERVICE_DB_URL) {
@@ -55,7 +56,7 @@ const errorHandler: ErrorRequestHandler = (
     }
 
     // Default error response
-    return res.status(5000).json({
+    return res.status(500).json({
       message: err.message || 'internal server error',
     });
   }
@@ -70,6 +71,8 @@ app.get('/', (req, res) => {
   res.send({ message: 'Hello API' });
 });
 app.use('/doctors', doctoravailabilityroute);
+app.use('/appointments', doctorappointmentroute);
+
 app.use(errorHandler);
 mongoose
   .connect(APPOINTMENT_SERVICE_DB_URL)

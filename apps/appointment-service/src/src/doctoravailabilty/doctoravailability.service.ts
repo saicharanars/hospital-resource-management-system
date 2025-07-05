@@ -7,8 +7,12 @@ import {
   updateAvailabilitydoctorbydateType,
   deleteAvailabilitydoctorbydateType,
   NotFoundError,
+  createbookingType,
+  ConflictError,
+  updatebookingType,
 } from '@/hrms-server/common';
 import DoctorAvailability from './doctoravailabilty.model';
+import { ClientSession } from 'mongoose';
 
 export default class DoctorAvailabilityService {
   private db: typeof DoctorAvailability;
@@ -82,8 +86,108 @@ export default class DoctorAvailabilityService {
       date,
     });
     if (!deleteavailability) {
-      throw new NotFoundError('No availability found for the given date and doctor');
+      throw new NotFoundError(
+        'No availability found for the given date and doctor'
+      );
     }
+    return true;
+  }
+
+  async bookSlot(payload: createbookingType): Promise<boolean> {
+    const { doctorId, arrival_time, exit_time } = payload;
+    const slotDate = new Date(arrival_time);
+    slotDate.setUTCHours(0, 0, 0, 0);
+
+    console.log(slotDate);
+    const result = await this.db.updateOne(
+      {
+        doctorId,
+        date: slotDate,
+        availableSlots: {
+          $elemMatch: {
+            start: arrival_time,
+            end: exit_time,
+            booked: false,
+          },
+        },
+      },
+      {
+        $set: { 'availableSlots.$.booked': true },
+      },
+      { runValidators: true }
+    );
+
+    if (result.modifiedCount === 0) {
+      throw new ConflictError(
+        'Slot booking failed - may have been taken by another request'
+      );
+    }
+    return true;
+  }
+
+  async updatebookSlot(payload: updatebookingType): Promise<boolean> {
+    const session = await this.db.startSession();
+    try {
+      await session.withTransaction(async () => {
+        const { doctorId, old_arrival_time, old_exit_time } = payload;
+        const body = {
+          doctorId,
+          arrival_time: old_arrival_time,
+          exit_time: old_exit_time,
+        };
+        const res = await this.releaseslot(body,session);
+        if (!res) {
+          throw new InternalError('failed to update the booking');
+        }
+        const newSlotDate = new Date(payload.arrival_time);
+        newSlotDate.setUTCHours(0, 0, 0, 0);
+
+        const bookResult = await this.db.updateOne(
+          {
+            doctorId: payload.doctorId,
+            date: newSlotDate,
+            'availableSlots.start': payload.arrival_time,
+            'availableSlots.end': payload.exit_time,
+            'availableSlots.booked': false,
+          },
+          {
+            $set: { 'availableSlots.$.booked': true },
+          },
+          { session, runValidators: true }
+        );
+        if (bookResult.modifiedCount === 0) {
+          throw new ConflictError('New slot unavailable');
+        }
+      });
+    } finally {
+      await session.endSession();
+    }
+
+    return true;
+  }
+
+  async releaseslot(payload: createbookingType,session?: ClientSession): Promise<boolean> {
+    const date = new Date(payload.arrival_time);
+
+    date.setUTCHours(0, 0, 0, 0);
+    const releaseResult = await this.db.updateOne(
+      {
+        doctorId: payload.doctorId,
+        date: date,
+        'availableSlots.start': payload.arrival_time,
+        'availableSlots.end': payload.exit_time,
+        'availableSlots.booked': true,
+      },
+      {
+        $set: { 'availableSlots.$.booked': false },
+      },
+      {session, runValidators: true }
+    );
+
+    if (releaseResult.matchedCount === 0) {
+      throw new Error('Old slot not found or already unbooked');
+    }
+
     return true;
   }
 

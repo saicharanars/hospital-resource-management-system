@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { accessToken, type userRoleType } from '../types/user.js';
 import * as dotenv from 'dotenv';
 dotenv.config();
-import * as jwt from 'jsonwebtoken';
+import jwt from 'jsonwebtoken';
 import {
   ForbiddenError,
   InternalError,

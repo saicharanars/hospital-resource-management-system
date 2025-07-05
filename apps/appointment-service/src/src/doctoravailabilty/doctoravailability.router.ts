@@ -15,7 +15,7 @@ const doctoravailabilityroute: Router = Router();
 doctoravailabilityroute.post(
   '/availability/create',
   validateRequest({ body: createdoctoravailabilty }),
-  Authorization(['doctor', 'admin']),
+  // Authorization(['doctor', 'admin']),
   asyncHandler(doctoravailabilitycontroller.createAvailability)
 );
 doctoravailabilityroute.post(

@@ -18,13 +18,31 @@ services:
       retries: 5
     restart: unless-stopped
   appointment-service-db:
-    image: bitnami/mongodb:latest
+    image: mongo:7.0
+    command: ["--replSet", "rs0", "--bind_ip_all"]
     ports:
       - '27017:27017'
     environment:
-      MONGODB_DATABASE: appointment-service-db
+      MONGO_INITDB_DATABASE: appointment-service-db
     volumes:
-      - appointment-service-db-volume:/bitnami/mongodb
+      - appointment-service-db-volume:/data/db  # ✅ Official path
+    networks:
+      - hospital-network
+    healthcheck:  # ✅ Auto-initialize replica set
+      test: |
+        mongosh --eval "
+          try {
+            rs.status().ok
+          } catch(e) {
+            rs.initiate({ 
+              _id: 'rs0', 
+              members: [{ _id: 0, host: 'appointment-service-db:27017' }] 
+            })
+          }
+        "
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 networks:
   hospital-network:
@@ -32,6 +50,6 @@ networks:
 
 volumes:
   auth-service-db-volume:
-    name: hospital-auth-db-data  # Named volume for easier management
+    name: hospital-auth-db-data  
   appointment-service-db-volume:
     name: appointment-service-db-data
