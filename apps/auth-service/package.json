@@ -3,6 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "nx": {
+    "name": "auth-service",
     "targets": {
       "build": {
         "executor": "@nx/esbuild:esbuild",
@@ -89,10 +90,10 @@
         },
         "configurations": {
           "development": {
-            "buildTarget": "@hrms-server/auth-service:build:development"
+            "buildTarget": "auth-service:build:development"
           },
           "production": {
-            "buildTarget": "@hrms-server/auth-service:build:production"
+            "buildTarget": "auth-service:build:production"
           }
         }
       },

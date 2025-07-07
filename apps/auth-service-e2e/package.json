@@ -4,8 +4,9 @@
   "private": true,
   "nx": {
     "implicitDependencies": [
-      "@hrms-server/auth-service"
+      "auth-service"
     ],
+    "name": "auth-service-e2e",
     "targets": {
       "e2e": {
         "executor": "@nx/jest:jest",

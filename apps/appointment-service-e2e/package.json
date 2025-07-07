@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "nx": {
-    "name": "@hrms-server/appointment-service-e2e",
+    "name": "appointment-service-e2e",
     "implicitDependencies": [
       "appointment-service"
     ],

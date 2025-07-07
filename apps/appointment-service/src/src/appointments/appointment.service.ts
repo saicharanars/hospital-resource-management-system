@@ -124,11 +124,11 @@ export default class DoctorAppointmentService {
       throw new ConflictError('appointments with this doctorid doesnt exist');
     }
     const transformedItems = items.map((doc) => {
-      const obj = doc.toObject(); // This extracts the _doc data properly
+      const obj = doc.toObject();
 
       return {
         ...obj,
-        _id: String(obj._id), // Convert ObjectId to string
+        _id: String(obj._id),
       };
     });
 
@@ -154,13 +154,15 @@ export default class DoctorAppointmentService {
       throw new ConflictError('appointments with this patientId doesnt exist');
     }
     console.log(items, total);
+    const transformedItems = items.map((doc) => {
+      const obj = doc.toObject();
 
-    const transformedItems = items.map((item) => ({
-      ...item,
-      _id: item._id.toString(),
-    }));
-    console.log(transformedItems);
-    // const result = { items: transformedItems, count: total };
-    // return result;
+      return {
+        ...obj,
+        _id: String(obj._id),
+      };
+    });
+    const result = { items: transformedItems, count: total };
+    return result;
   }
 }

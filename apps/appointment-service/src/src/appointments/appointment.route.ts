@@ -4,8 +4,7 @@ import {
   createappointment,
   appointmentid,
   updateappointment,
-  //   createdoctoravailabilty,
-  //   Authorization,
+  Authorization,
   validateRequest,
   getappointmentdoctor,
   pagination,
@@ -18,25 +17,25 @@ const doctorappointmentroute: Router = Router();
 doctorappointmentroute.post(
   '/create',
   validateRequest({ body: createappointment }),
-  //   Authorization(['doctor', 'admin']),
+  Authorization(['doctor','patient', 'admin']),
   asyncHandler(doctorAppointmentcontroller.createAppointment)
 );
 doctorappointmentroute.post(
   '/find',
   validateRequest({ body: appointmentid }),
-  // Authorization(['doctor', 'admin']),
+  Authorization(['doctor','patient', 'admin']),
   asyncHandler(doctorAppointmentcontroller.getAppointmentbyid)
 );
 doctorappointmentroute.post(
   '/update',
   validateRequest({ body: updateappointment }),
-  // Authorization(['doctor', 'admin']),
+    Authorization(['patient', 'doctor', 'admin']),
   asyncHandler(doctorAppointmentcontroller.updateAppointmentbyid)
 );
 doctorappointmentroute.post(
   '/delete',
   validateRequest({ body: appointmentid }),
-  // Authorization(['doctor', 'admin']),
+  Authorization(['doctor','patient', 'admin']),
   asyncHandler(doctorAppointmentcontroller.deleteAppointmentbyid)
 );
 doctorappointmentroute.get(
@@ -48,7 +47,8 @@ doctorappointmentroute.get(
 doctorappointmentroute.get(
   '/find/patients/:patientId',
   validateRequest({ params: getappointmentpatient, query: pagination }),
-  // Authorization(['doctor', 'admin']),
+  Authorization(['patient', 'admin']),
+
   asyncHandler(doctorAppointmentcontroller.findAppointmentbypatient)
 );
 
