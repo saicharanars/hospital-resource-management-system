@@ -8,6 +8,9 @@ const app = express();
 app.get('/', (req, res) => {
   res.send({ message: 'Hello API' });
 });
+
+
+
 app.use('/appointments', appointmentProxy);
 app.use('/doctors', doctorProxy);
 app.use('/users', userProxy);

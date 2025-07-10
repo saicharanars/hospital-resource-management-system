@@ -11,6 +11,7 @@ import {
   getappointmentpatientType,
   getappointmentpatient,
 } from '@/hrms-server/common';
+import AppointmentCache from '../cache/repository/appointCache';
 import DoctorAppointmentService from './appointment.service';
 
 const controller = (doctorAppointmentservice: DoctorAppointmentService) => {
@@ -22,17 +23,23 @@ const controller = (doctorAppointmentservice: DoctorAppointmentService) => {
     },
     getAppointmentbyid: async (req: Request, res: Response) => {
       const body: appointmentidType = appointmentid.parse(req.body);
-      const result = await doctorAppointmentservice.getAppointentById(body);
+      let result = await AppointmentCache.fetchById(body._id);
+      if (!result) {
+        result = await doctorAppointmentservice.getAppointentById(body);
+        AppointmentCache.save(result).catch(console.error);
+      }
       res.status(201).json(result);
     },
     updateAppointmentbyid: async (req: Request, res: Response) => {
       const body: updateappointmentidType = updateappointment.parse(req.body);
       const result = await doctorAppointmentservice.updateAppointment(body);
+      await AppointmentCache.deleteById(body._id);
       res.status(201).json(result);
     },
     deleteAppointmentbyid: async (req: Request, res: Response) => {
       const body: appointmentidType = appointmentid.parse(req.body);
       const result = await doctorAppointmentservice.deleteAppointment(body);
+      await AppointmentCache.deleteById(body._id);
       res.status(201).json(result);
     },
     findAppointmentbydoctor: async (req: Request, res: Response) => {
@@ -40,11 +47,29 @@ const controller = (doctorAppointmentservice: DoctorAppointmentService) => {
         req.params
       );
       const { skip, limit } = req.query;
-      const result = await doctorAppointmentservice.getAppointentsByDoctor(
-        params,
+
+      let result = await AppointmentCache.fetchDoctorAppointments(
+        params.doctorId,
         Number(skip),
         Number(limit)
       );
+      console.log(result,"from cache")
+      if (!result || !result.items || result.items.length === 0) {
+        result = await doctorAppointmentservice.getAppointentsByDoctor(
+          params,
+          Number(skip),
+          Number(limit)
+        );
+
+        if (result && result.items && result.items.length > 0) {
+          AppointmentCache.saveDoctorAppointments(
+            params.doctorId,
+            result,
+            Number(skip),
+            Number(limit)
+          ).catch(console.error);
+        }
+      }
       res.status(200).json(result);
     },
     findAppointmentbypatient: async (req: Request, res: Response) => {
@@ -52,11 +77,29 @@ const controller = (doctorAppointmentservice: DoctorAppointmentService) => {
         req.params
       );
       const { skip, limit } = req.query;
-      const result = await doctorAppointmentservice.getAppointentsByPatient(
-        params,
+      let result = await AppointmentCache.fetchPatientAppointments(
+        params.patientId,
         Number(skip),
         Number(limit)
       );
+
+      if (!result || !result.items || result.items.length === 0) {
+        result = await doctorAppointmentservice.getAppointentsByPatient(
+          params,
+          Number(skip),
+          Number(limit)
+        );
+
+        if (result && result.items && result.items.length > 0) {
+          AppointmentCache.savePatientAppointments(
+            params.patientId,
+            result,
+            Number(skip),
+            Number(limit)
+          ).catch(console.error);
+        }
+      }
+
       res.status(200).json(result);
     },
   };

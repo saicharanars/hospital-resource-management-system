@@ -17,6 +17,7 @@ const Authorization = (role?: userRoleType | readonly userRoleType[]) => {
   return async (req: AuthRequest, res: Response, next: NextFunction) => {
     try {
       const authHeader = req.headers.authorization;
+      console.log(authHeader)
       if (!authHeader) {
         throw new UnauthorizedError('Authorization header is missing');
       }

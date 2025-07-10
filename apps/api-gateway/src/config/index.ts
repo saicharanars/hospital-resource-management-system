@@ -44,7 +44,10 @@ export const appointmentProxy = createProxyMiddleware({
   pathRewrite: { '^/': '/appointments/' },
   on: {
     proxyReq: (proxyReq, req, _res) => {
-      console.log(`Proxying: ${req.method} ${req.url} → ${proxyReq.path}`);
+      if (req.headers.authorization) {
+        proxyReq.setHeader('Authorization', req.headers.authorization);
+      }
+      console.log(`Proxying: ${req.method} ${req.url} → ${proxyReq.path} with auth`);
     },
     proxyRes: (proxyRes, _req, _res) => {
       proxyRes.headers['x-proxy-by'] = 'api-gateway';
@@ -59,7 +62,10 @@ export const doctorProxy = createProxyMiddleware({
   pathRewrite: { '^/': '/doctors/' },
   on: {
     proxyReq: (proxyReq, req, _res) => {
-      console.log(`Proxying: ${req.method} ${req.url} → ${proxyReq.path}`);
+      if (req.headers.authorization) {
+        proxyReq.setHeader('Authorization', req.headers.authorization);
+      }
+      console.log(`Proxying: ${req.method} ${req.url} → ${proxyReq.path} with auth`);
     },
     proxyRes: (proxyRes, _req, _res) => {
       proxyRes.headers['x-proxy-by'] = 'api-gateway';
@@ -74,7 +80,10 @@ export const userProxy = createProxyMiddleware({
   pathRewrite: { '^/': '/users/' },
   on: {
     proxyReq: (proxyReq, req, _res) => {
-      console.log(`Proxying: ${req.method} ${req.url} → ${proxyReq.path}`);
+      if (req.headers.authorization) {
+        proxyReq.setHeader('Authorization', req.headers.authorization);
+      }
+      console.log(`Proxying: ${req.method} ${req.url} → ${proxyReq.path} with auth`);
     },
     proxyRes: (proxyRes, _req, _res) => {
       proxyRes.headers['x-proxy-by'] = 'api-gateway';

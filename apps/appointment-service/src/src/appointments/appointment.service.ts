@@ -132,7 +132,6 @@ export default class DoctorAppointmentService {
       };
     });
 
-    console.log(transformedItems);
     const result = { items: transformedItems, count: total };
     return getappointments.parse(result);
   }

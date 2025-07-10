@@ -43,6 +43,14 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-volume:/data
+    command: redis-server --requirepass ${REDIS_PASSWORD}   
 
 networks:
   hospital-network:
@@ -53,3 +61,7 @@ volumes:
     name: hospital-auth-db-data  
   appointment-service-db-volume:
     name: appointment-service-db-data
+  redis-volume:
+    name: redis-data
+
+
