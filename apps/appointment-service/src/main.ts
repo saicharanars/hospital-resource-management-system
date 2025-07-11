@@ -12,8 +12,8 @@ import {
 } from '@/hrms-server/common';
 import mongoose from 'mongoose';
 import cookieParser from 'cookie-parser';
-import doctoravailabilityroute from './src/doctoravailabilty/doctoravailability.router';
-import doctorappointmentroute from './src/appointments/appointment.route';
+import doctoravailabilityroute from './doctoravailabilty/doctoravailability.router';
+import doctorappointmentroute from './appointments/appointment.route';
 const host = process.env.HOST ?? 'localhost';
 const port = process.env.PORT ? Number(process.env.PORT) : 4002;
 if (!process.env.APPOINTMENT_SERVICE_DB_URL) {
@@ -26,11 +26,11 @@ const APPOINTMENT_SERVICE_DB_URL = process.env
 const app = express();
 
 const errorHandler: ErrorRequestHandler = (
-  err, // Error
-  _req: Request, // Request
-  res: Response, // Response
+  err, 
+  _req: Request, 
+  res: Response, 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _next: NextFunction // NextFunction  ← required!
+  _next: NextFunction 
 ) => {
   console.error('[ERROR]', err);
   if (err instanceof ApiError) {
@@ -45,9 +45,7 @@ const errorHandler: ErrorRequestHandler = (
       errorCode: err.errorCode,
     });
   }
-  // ✅ Handle JWT errors and other errors
   if (err instanceof Error) {
-    // Check error name for JWT errors
     if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {
       return res.status(401).json({
         message: 'Invalid or expired token',
@@ -55,7 +53,6 @@ const errorHandler: ErrorRequestHandler = (
       });
     }
 
-    // Default error response
     return res.status(500).json({
       message: err.message || 'internal server error',
     });

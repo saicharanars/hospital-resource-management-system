@@ -191,23 +191,5 @@ export default class DoctorAvailabilityService {
     return true;
   }
 
-  // // Book a specific time slot
-  // async bookSlot(doctorId: string, date: Date, time: Date) {
-  //     try {
-  //         const availability = await this.getAvailability(doctorId, date);
-  //         if (!availability) {
-  //             throw new Error('No availability found for the given date and doctor');
-  //         }
-  //         const slot = availability.availableSlots.find(slot =>
-  //             slot.start <= time && slot.end > time && !slot.booked
-  //         );
-  //         if (!slot) {
-  //             throw new Error('Time slot is not available or already booked');
-  //         }
-  //         slot.booked = true;
-  //         return await availability.save();
-  //     } catch (error) {
-  //         throw error;
-  //     }
-  // }
+
 }

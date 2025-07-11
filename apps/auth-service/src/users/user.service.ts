@@ -260,45 +260,45 @@ class UserService {
       updatedAt: newUser.updatedAt.toISOString(),
     };
   }
-private async fetchGoogleUserInfo(accessToken: string): Promise<{
-  id: string;
-  email: string;
-  name: string;
-}> {
-  const response = await fetch(
-    'https://www.googleapis.com/oauth2/v2/userinfo',
-    {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
+  private async fetchGoogleUserInfo(accessToken: string): Promise<{
+    id: string;
+    email: string;
+    name: string;
+  }> {
+    const response = await fetch(
+      'https://www.googleapis.com/oauth2/v2/userinfo',
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Google API error: ${response.status}`);
     }
-  );
 
-  if (!response.ok) {
-    throw new Error(`Google API error: ${response.status}`);
+    const data = await response.json();
+
+    if (
+      !data ||
+      typeof data !== 'object' ||
+      !('id' in data) ||
+      typeof data.id !== 'string' ||
+      !('email' in data) ||
+      typeof data.email !== 'string' ||
+      !('name' in data) ||
+      typeof data.name !== 'string'
+    ) {
+      throw new Error('Invalid user info response from Google');
+    }
+
+    return {
+      id: data.id,
+      email: data.email,
+      name: data.name,
+    };
   }
-
-  const data = await response.json();
-
-  if (
-    !data ||
-    typeof data !== 'object' ||
-    !('id' in data) ||
-    typeof data.id !== 'string' ||
-    !('email' in data) ||
-    typeof data.email !== 'string' ||
-    !('name' in data) ||
-    typeof data.name !== 'string'
-  ) {
-    throw new Error('Invalid user info response from Google');
-  }
-
-  return {
-    id: data.id, 
-    email: data.email,
-    name: data.name,
-  };
-}
 
   async checkPassword(
     plainPassword: string,

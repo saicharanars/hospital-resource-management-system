@@ -5,6 +5,14 @@ const passwordSchema = z
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d]{8,}$/,
     'Password must be ≥8 chars and contain upper, lower & number'
   );
+const validationErrorSchema = z.object({
+  errors: z.array(
+    z.object({
+      message: z.string(),
+      path: z.string(),
+    })
+  ),
+});
 export const userRoleEnum = z.enum(['admin', 'patient', 'doctor']);
 const user = z.object({
   id: z.uuid(),
@@ -74,6 +82,7 @@ export {
   verifyquery,
   signinUser,
   googleauthstate,
+  validationErrorSchema,
   refreshtoken,
   accessToken,
   forgetpasswordbody,
