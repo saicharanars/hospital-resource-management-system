@@ -10,7 +10,6 @@ import {
 } from '@/hrms-server/common';
 import { apiErrorSchema, standardErrors } from './appointment';
 
-// Placeholder for response schemas inferred from controller logic
 const accessTokenResponse = z.object({
   access_token: z.string(),
 });
@@ -20,11 +19,6 @@ const successMessage = z.object({
 });
 
 export const userPaths = {
-  // ==========================================
-  // AUTHENTICATION ROUTES
-  // Base path: /users
-  // ==========================================
-
   '/users/signup': {
     post: {
       summary: 'Register a new user',
@@ -35,6 +29,7 @@ export const userPaths = {
         },
       },
       responses: {
+        ...standardErrors,
         201: {
           description: 'User created successfully',
           content: {
@@ -55,7 +50,13 @@ export const userPaths = {
             'application/json': { schema: apiErrorSchema },
           },
         },
-        ...standardErrors,
+        500: {
+          description:
+            'User creation failed or failed to send verifcation email',
+          content: {
+            'application/json': { schema: apiErrorSchema },
+          },
+        },
       },
     },
   },
@@ -101,7 +102,7 @@ export const userPaths = {
       summary: 'Verify user email address',
       tags: ['User Auth'],
       requestParams: {
-        query: verifyquery, // { token: string, email: string }
+        query: verifyquery,
       },
       responses: {
         200: {
@@ -117,7 +118,7 @@ export const userPaths = {
         },
         409: {
           description:
-            'Verification failed (invalid token, expired, or user not found)',
+            'Verification failed (invalid token, expired,verified or user not found)',
           content: {
             'application/json': { schema: apiErrorSchema },
           },
@@ -182,17 +183,13 @@ export const userPaths = {
     },
   },
 
-  // ==========================================
-  // PASSWORD MANAGEMENT
-  // ==========================================
-
   '/users/forgotpassword': {
     post: {
       summary: 'Request password reset',
       tags: ['User Password'],
       requestBody: {
         content: {
-          'application/json': { schema: forgetpasswordbody }, // { email: string }
+          'application/json': { schema: forgetpasswordbody },
         },
       },
       responses: {
@@ -226,7 +223,7 @@ export const userPaths = {
       },
       requestBody: {
         content: {
-          'application/json': { schema: resetpasswordbody }, // { password: string, otp: string }
+          'application/json': { schema: resetpasswordbody },
         },
       },
       responses: {
@@ -255,6 +252,12 @@ export const userPaths = {
             'application/json': { schema: apiErrorSchema },
           },
         },
+        500: {
+          description: 'failed to reqeust upadate password',
+          content: {
+            'application/json': { schema: apiErrorSchema },
+          },
+        },
       },
     },
   },
@@ -266,7 +269,7 @@ export const userPaths = {
       description:
         'Returns an HTML form for the user to enter new password and OTP. Used in email links.',
       requestParams: {
-        path: updatepasswordparams, // { updatepasswordid: string }
+        path: updatepasswordparams,
       },
       responses: {
         200: {
@@ -278,15 +281,11 @@ export const userPaths = {
           },
         },
         404: {
-          description: 'Request not found',
+          description: 'Password reset request was not found, please retry',
         },
       },
     },
   },
-
-  // ==========================================
-  // GOOGLE OAUTH
-  // ==========================================
 
   '/users/google': {
     get: {

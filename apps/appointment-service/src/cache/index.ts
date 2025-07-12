@@ -1,5 +1,5 @@
 import { createClient, RedisClientType } from 'redis';
-import { getEnvVar } from '@/hrms-server/common';
+import { getEnvVar, logger } from '@/hrms-server/common';
 
 const client: RedisClientType = createClient({
   username: getEnvVar('REDIS_USERNAME'),
@@ -10,10 +10,10 @@ const client: RedisClientType = createClient({
   },
 });
 
-client.on('connect', () => console.log('Cache is connecting'));
-client.on('ready', () => console.log('Cache is ready'));
-client.on('end', () => console.log('Cache disconnected'));
-client.on('reconnecting', () => console.log('Cache is reconnecting'));
+client.on('connect', () => logger.info('Cache is connecting'));
+client.on('ready', () => logger.info('Cache is ready'));
+client.on('end', () => logger.info('Cache disconnected'));
+client.on('reconnecting', () => logger.info('Cache is reconnecting'));
 client.on('error', (err) => {
   console.error(`Redis client error: ${err.message}`);
 });
@@ -27,7 +27,7 @@ export const caching = {
 (async () => {
   try {
     await client.connect();
-    console.log('Redis client connected successfully');
+    logger.info('Redis client connected successfully');
   } catch (error) {
     console.error('Failed to connect to Redis:', error);
   }
@@ -35,7 +35,7 @@ export const caching = {
 
 process.on('SIGINT', async () => {
   await client.quit();
-  console.log('Redis client disconnected');
+  logger.info('Redis client disconnected');
 });
 
 export default client;

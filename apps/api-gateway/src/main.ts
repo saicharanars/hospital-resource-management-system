@@ -1,11 +1,22 @@
-import express from 'express';
+import express, {
+  ErrorRequestHandler,
+  Request,
+  Response,
+  NextFunction,
+} from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { appointmentProxy, doctorProxy, userProxy } from './config';
 import { createDocument } from 'zod-openapi';
 import swaggerUi from 'swagger-ui-express';
 import { appointmentPaths } from './docs/appointment';
 import { userPaths } from './docs/users';
-import { getEnvVar } from '@/hrms-server/common';
+import {
+  ApiError,
+  getEnvVar,
+  ZodValidationError,
+  expressLogger,
+  logger,
+} from '@/hrms-server/common';
 import { createClient, RedisClientType } from 'redis';
 import { RedisStore } from 'rate-limit-redis';
 
@@ -21,24 +32,63 @@ async function startServer() {
     },
   });
 
-  client.on('connect', () => console.log('Redis: Cache is connecting'));
-  client.on('ready', () => console.log('Redis: Cache is ready'));
-  client.on('end', () => console.log('Redis: Cache disconnected'));
-  client.on('reconnecting', () => console.log('Redis: Cache is reconnecting'));
+  const errorHandler: ErrorRequestHandler = (
+    err,
+    _req: Request,
+    res: Response,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    _next: NextFunction
+  ) => {
+    logger.error('[ERROR]', err);
+    if (err instanceof ApiError) {
+      return res.status(err.statusCode).json({
+        message: err.message,
+        errorCode: err.errorCode,
+      });
+    }
+    if (err instanceof ZodValidationError) {
+      return res.status(err.statusCode).json({
+        message: err.message,
+        errorCode: err.errorCode,
+      });
+    }
+    if (err instanceof Error) {
+      if (
+        err.name === 'JsonWebTokenError' ||
+        err.name === 'TokenExpiredError'
+      ) {
+        return res.status(401).json({
+          message: 'Invalid or expired token',
+          error: err.message,
+        });
+      }
+
+      return res.status(500).json({
+        message: err.message || 'internal server error',
+      });
+    }
+
+    return res.status(500).json({ message: 'Internal server error' });
+  };
+
+  client.on('connect', () => logger.info('Redis: Cache is connecting'));
+  client.on('ready', () => logger.info('Redis: Cache is ready'));
+  client.on('end', () => logger.info('Redis: Cache disconnected'));
+  client.on('reconnecting', () => logger.info('Redis: Cache is reconnecting'));
   client.on('error', (err) =>
-    console.error(`Redis client error: ${err.message}`)
+    logger.error(`Redis client error: ${err.message}`)
   );
 
   await client.connect();
 
   const app = express();
-
+  app.use(expressLogger);
   const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 100,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
-    ipv6Subnet: 56, // Note: This might cause issues if not behind a proxy properly, but okay for now
+    ipv6Subnet: 56,
     store: new RedisStore({
       sendCommand: (...args: string[]) => client.sendCommand(args),
     }),
@@ -67,24 +117,22 @@ async function startServer() {
     },
   });
 
-  app.use(limiter);
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(document));
 
   app.get('/v1/api-docs', (req, res) => res.json(document));
-  app.get('/', (req, res) => {
-    res.send({ message: 'Hello API' });
-  });
 
   app.use('/appointments', appointmentProxy);
   app.use('/doctors', doctorProxy);
   app.use('/users', userProxy);
+  app.use(limiter);
+  app.use(errorHandler);
 
   app.listen(() => {
-    console.log(`[ ready ] ${url}`);
+    logger.info(`[ ready ] ${url}`);
   });
 }
 
 startServer().catch((err) => {
-  console.error('Failed to start server:', err);
+  logger.error('Failed to start server:', err);
   process.exit(1);
 });

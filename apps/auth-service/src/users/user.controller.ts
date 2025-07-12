@@ -21,7 +21,6 @@ const signup = async (req: Request, res: Response) => {
 };
 const verify = async (req: Request, res: Response): Promise<void> => {
   const { token, email } = req.query as { token: string; email: string };
-  console.log(token, email);
   const userservice = new UserService();
   const result = await userservice.verifyemail(token, email);
 

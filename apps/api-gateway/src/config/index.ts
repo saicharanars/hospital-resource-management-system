@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { getEnvVar } from '@/hrms-server/common';
+import { getEnvVar, logger } from '@/hrms-server/common';
 import { createProxyMiddleware, Options } from 'http-proxy-middleware';
 import { IncomingMessage, ServerResponse } from 'http';
 import { Socket } from 'net';
@@ -47,7 +47,7 @@ export const appointmentProxy = createProxyMiddleware({
       if (req.headers.authorization) {
         proxyReq.setHeader('Authorization', req.headers.authorization);
       }
-      console.log(`Proxying: ${req.method} ${req.url} → ${proxyReq.path} with auth`);
+      logger.info(`Proxying: ${req.method} ${req.url} → ${proxyReq.path} with auth`);
     },
     proxyRes: (proxyRes, _req, _res) => {
       proxyRes.headers['x-proxy-by'] = 'api-gateway';
@@ -65,7 +65,7 @@ export const doctorProxy = createProxyMiddleware({
       if (req.headers.authorization) {
         proxyReq.setHeader('Authorization', req.headers.authorization);
       }
-      console.log(`Proxying: ${req.method} ${req.url} → ${proxyReq.path} with auth`);
+      logger.info(`Proxying: ${req.method} ${req.url} → ${proxyReq.path} with auth`);
     },
     proxyRes: (proxyRes, _req, _res) => {
       proxyRes.headers['x-proxy-by'] = 'api-gateway';
@@ -83,7 +83,7 @@ export const userProxy = createProxyMiddleware({
       if (req.headers.authorization) {
         proxyReq.setHeader('Authorization', req.headers.authorization);
       }
-      console.log(`Proxying: ${req.method} ${req.url} → ${proxyReq.path} with auth`);
+      logger.info(`Proxying: ${req.method} ${req.url} → ${proxyReq.path} with auth`);
     },
     proxyRes: (proxyRes, _req, _res) => {
       proxyRes.headers['x-proxy-by'] = 'api-gateway';

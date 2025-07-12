@@ -53,7 +53,6 @@ const controller = (doctorAppointmentservice: DoctorAppointmentService) => {
         Number(skip),
         Number(limit)
       );
-      console.log(result,"from cache")
       if (!result || !result.items || result.items.length === 0) {
         result = await doctorAppointmentservice.getAppointentsByDoctor(
           params,

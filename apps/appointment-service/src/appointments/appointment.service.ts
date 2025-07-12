@@ -41,7 +41,6 @@ export default class DoctorAppointmentService {
         'Doctor Appointment creation failed: database returned no data'
       );
     }
-    console.log(res.toObject());
     return appointment.parse(res.toObject());
   }
   async getAppointentById(
@@ -52,7 +51,6 @@ export default class DoctorAppointmentService {
     if (!res) {
       throw new ConflictError('appointment with this id doesnt exist');
     }
-    console.log(res);
     return appointment.parse(res.toObject());
   }
   async updateAppointment(
@@ -152,7 +150,6 @@ export default class DoctorAppointmentService {
     if (total == 0 || !items) {
       throw new ConflictError('appointments with this patientId doesnt exist');
     }
-    console.log(items, total);
     const transformedItems = items.map((doc) => {
       const obj = doc.toObject();
 

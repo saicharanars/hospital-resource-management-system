@@ -1,12 +1,12 @@
 services:
   auth-service-db:
-    image: postgres:14-bookworm  # alpine is smaller and faster
+    image: postgres:14-bookworm
     environment:
       POSTGRES_USER: ${AUTH_DB_USER:-authuser}
       POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:-authpassword}
       POSTGRES_DB: ${AUTH_DB_NAME:-authdatabase}
     ports:
-      - '5433:5432'  # Host port 5433 avoids conflicts with other PG instances
+      - '5433:5432'  
     volumes:
       - auth-service-db-volume:/var/lib/postgresql/data
     networks:
@@ -25,10 +25,10 @@ services:
     environment:
       MONGO_INITDB_DATABASE: appointment-service-db
     volumes:
-      - appointment-service-db-volume:/data/db  # ✅ Official path
+      - appointment-service-db-volume:/data/db  
     networks:
       - hospital-network
-    healthcheck:  # ✅ Auto-initialize replica set
+    healthcheck:  
       test: |
         mongosh --eval "
           try {

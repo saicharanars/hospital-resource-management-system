@@ -97,8 +97,6 @@ export default class DoctorAvailabilityService {
     const { doctorId, arrival_time, exit_time } = payload;
     const slotDate = new Date(arrival_time);
     slotDate.setUTCHours(0, 0, 0, 0);
-
-    console.log(slotDate);
     const result = await this.db.updateOne(
       {
         doctorId,

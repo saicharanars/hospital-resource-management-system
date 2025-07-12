@@ -13,7 +13,6 @@ import DoctorAvailabilityService from './doctoravailability.service';
 const controller = (doctoravailabilityservice: DoctorAvailabilityService) => {
   return {
     createAvailability: async (req: Request, res: Response) => {
-      console.log(req.body);
       const body: createdoctoravailabiltytype = createdoctoravailabilty.parse(
         req.body
       );

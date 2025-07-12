@@ -6,7 +6,7 @@ import express, {
   urlencoded,
 } from 'express';
 import cookieParser from 'cookie-parser';
-import { common, ApiError, ZodValidationError } from '@/hrms-server/common';
+import { common, ApiError, ZodValidationError, expressLogger, logger } from '@/hrms-server/common';
 import userroute from './users/user.route';
 const host = process.env.HOST ?? 'localhost';
 const port = process.env.PORT ? Number(process.env.PORT) : 4001;
@@ -20,7 +20,6 @@ const errorHandler: ErrorRequestHandler = (
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _next: NextFunction // NextFunction  ← required!
 ) => {
-  console.error('[ERROR]', err);
   if (err instanceof ApiError) {
     return res.status(err.statusCode).json({
       message: err.message,
@@ -35,6 +34,7 @@ const errorHandler: ErrorRequestHandler = (
   }
   return res.status(500).json({ message: 'Internal server error' });
 };
+app.use(expressLogger)
 
 app.use(express.json());
 app.use(cookieParser()); // 
@@ -49,5 +49,5 @@ app.use('/users', userroute);
 app.use(errorHandler);
 
 app.listen(port, host, () => {
-  console.log(`[ ready ] http://${host}:${port}`);
+  logger.info(`[ ready ] http://${host}:${port}`);
 });

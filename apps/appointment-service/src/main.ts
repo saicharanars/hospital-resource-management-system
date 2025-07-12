@@ -7,7 +7,9 @@ import express, {
 } from 'express';
 import {
   ApiError,
+  expressLogger,
   InternalError,
+  logger,
   ZodValidationError,
 } from '@/hrms-server/common';
 import mongoose from 'mongoose';
@@ -60,6 +62,7 @@ const errorHandler: ErrorRequestHandler = (
 
   return res.status(500).json({ message: 'Internal server error' });
 };
+app.use(expressLogger)
 app.use(express.json());
 app.use(cookieParser()); //
 
@@ -74,16 +77,16 @@ app.use(errorHandler);
 mongoose
   .connect(APPOINTMENT_SERVICE_DB_URL)
   .then(() => {
-    console.log('Connected to MongoDB');
+    logger.info('Connected to MongoDB');
   })
   .catch((error) => {
     console.error(
       `Error connecting to MongoDB:${APPOINTMENT_SERVICE_DB_URL}`,
       error
     );
-    console.log(APPOINTMENT_SERVICE_DB_URL, '????');
+    logger.info(APPOINTMENT_SERVICE_DB_URL);
     process.exit(1);
   });
 app.listen(port, host, () => {
-  console.log(`[ ready ] http://${host}:${port}`);
+  logger.info(`[ ready ] http://${host}:${port}`);
 });
