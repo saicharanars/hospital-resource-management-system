@@ -1,4 +1,38 @@
 services:
+  deps-base:
+    image: deps-base:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.base
+
+  auth-service-api:
+    build:
+      context: .
+      dockerfile: apps/auth-service/Dockerfile
+    depends_on:
+      auth-service-db: 
+        condition: service_healthy
+    ports:
+      - '4001:4001'
+
+    env_file: apps/auth-service/.env
+    environment:
+      - AUTH_DATABASE_URL=postgresql://${AUTH_DB_USER:-authuser}:${AUTH_DB_PASSWORD:-authpassword}@auth-service-db:5432/${AUTH_DB_NAME:-authdatabase}
+
+  appointment-service-api:
+    build:
+      context: .
+      dockerfile: apps/appointment-service/Dockerfile
+    depends_on:
+      appointment-service-db:
+        condition: service_healthy
+    ports:
+      - '4002:4002'
+    env_file: ./apps/appointment-service/.env 
+    environment:
+      - APPOINTMENT_SERVICE_DB_URL=mongodb://appointment-service-db:27017/appointment-service-db?replicaSet=rs0&directConnection=true
+    networks:
+      - hospital-network
   auth-service-db:
     image: postgres:14-bookworm
     environment:
@@ -43,14 +77,14 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-  redis:
-    image: redis:7-alpine
-    container_name: redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis-volume:/data
-    command: redis-server --requirepass ${REDIS_PASSWORD}   
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: redis
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis-volume:/data
+  #   command: redis-server --requirepass ${REDIS_PASSWORD}   
 
 networks:
   hospital-network:
@@ -61,7 +95,7 @@ volumes:
     name: hospital-auth-db-data  
   appointment-service-db-volume:
     name: appointment-service-db-data
-  redis-volume:
-    name: redis-data
+  # redis-volume:
+  #   name: redis-data
 
 

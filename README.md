@@ -1,101 +1,167 @@
-# HrmsServer
+***
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+# HRMS Server (Microservices)
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+A robust, scalable backend system for Hospital Resource Management built with **Node.js**, **Express**, and **TypeScript** within an **Nx Monorepo**. This project utilizes a microservices architecture to separate concerns between Authentication, Appointment management, and the API Gateway.
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/nx-api/node?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+## 🚀 Key Features
 
-## Run tasks
+*   **Microservices Architecture**: Separated services for Gateway, Auth, and Appointments.
+*   **API Gateway**: Centralized entry point with Proxying, **Helmet** security, **CORS**, and **Rate Limiting** (Redis).
+*   **Authentication & Authorization**:
+    *   JWT-based stateless authentication.
+    *   Role-Based Access Control (RBAC): Admin, Doctor, Patient.
+    *   **Google OAuth 2.0** integration.
+    *   Secure Password Reset flow via Email (Nodemailer).
+*   **Appointment Management**:
+    *   Doctor availability and slot management.
+    *   Atomic booking operations using **Mongoose Transactions**.
+    *   **Redis Caching** (Cache-aside pattern) for high performance.
+*   **Developer Experience**:
+    *   **Drizzle ORM** for PostgreSQL (Auth Service).
+    *   **Mongoose** for MongoDB (Appointment Service).
+    *   **Zod** for runtime schema validation.
+    *   **Pino** for structured JSON logging.
+    *   **Swagger/OpenAPI** documentation.
 
-To run the dev server for your app, use:
+## 🛠 Tech Stack
 
-```sh
-npx nx serve auth-service
+| Category | Technologies |
+| :--- | :--- |
+| **Framework** | Node.js, Express.js |
+| **Language** | TypeScript |
+| **Build Tool** | Nx Monorepo |
+| **Databases** | PostgreSQL (Auth), MongoDB (Appointments), Redis (Caching/Rate Limit) |
+| **ORMs** | Drizzle ORM, Mongoose |
+| **Validation** | Zod |
+| **Logging** | Pino |
+| **Containerization** | Docker, Docker Compose |
+
+---
+
+## 📂 Project Structure
+
+```text
+apps/
+├── api-gateway/          # Entry point, Proxy, Rate Limiting, Swagger
+├── auth-service/         # User mgmt, Auth, Google OAuth (PostgreSQL)
+└── appointment-service/  # Slots, Booking, Availability (MongoDB + Redis)
+libs/
+└── common/               # Shared Zod schemas, Error handling, Types
 ```
 
-To create a production bundle:
+---
 
-```sh
-npx nx build auth-service
+## ⚡ Getting Started
+
+### Prerequisites
+
+*   **Node.js** (v18+)
+*   **pnpm** (Recommended package manager)
+*   **Docker** & **Docker Compose** (for DBs and Redis)
+
+### 1. Clone & Install
+```bash
+git clone <repository-url>
+cd hrms-server
+pnpm install
 ```
 
-To see all available targets to run for a project, run:
-
-```sh
-npx nx show project auth-service
+### 2. Infrastructure Setup (Databases)
+Start PostgreSQL, MongoDB, and Redis using Docker Compose:
+```bash
+docker compose up -d
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+### 3. Environment Variables
+Create a `.env` file in the root (or specific app folders depending on your Nx setup).
+*Below is a combined example of required variables:*
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+```env
+# --- Gateway ---
+PORT=3000
+AUTH_SERVICE_URL=http://localhost:3001
+APPOINTMENT_SERVICE_URL=http://localhost:3002
+REDIS_URL=redis://localhost:6379
 
-## Add new projects
+# --- Auth Service ---
+AUTH_PORT=3001
+DATABASE_URL=postgres://user:password@localhost:5433/auth_db
+JWT_SECRET=your_super_secret_key
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+GOOGLE_CALLBACK_URL=http://localhost:3000/auth/google/callback
+SMTP_HOST=smtp.gmail.com
+SMTP_USER=your_email@gmail.com
+SMTP_PASS=your_email_password
 
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
-
-Use the plugin's generator to create new projects.
-
-To generate a new application, use:
-
-```sh
-npx nx g @nx/node:app demo
+# --- Appointment Service ---
+APPOINTMENT_PORT=3002
+MONGO_URI=mongodb://localhost:27017/appointment_db
 ```
 
-To generate a new library, use:
-
-```sh
-npx nx g @nx/node:lib mylib
+### 4. Database Migrations
+Run the Drizzle migrations for the Auth Service (PostgreSQL):
+```bash
+pnpm nx run auth-service:db-migrate
 ```
 
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
+### 5. Running the Services
+You can run all services simultaneously or individually.
 
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Set up CI!
-
-### Step 1
-
-To connect to Nx Cloud, run the following command:
-
-```sh
-npx nx connect
+**Run All Services:**
+```bash
+pnpm nx run-many -t serve
 ```
 
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
-
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-### Step 2
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
+**Run Individual Services:**
+```bash
+pnpm nx serve api-gateway
+pnpm nx serve auth-service
+pnpm nx serve appointment-service
 ```
 
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+---
 
-## Install Nx Console
+## 📖 API Documentation
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+Once the **API Gateway** is running, you can access the Swagger UI documentation at:
 
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+```
+http://localhost:4000/api-docs
+```
 
-## Useful links
+This includes OpenAPI definitions for User and Appointment routes.
 
-Learn more:
+---
 
-- [Learn more about this workspace setup](https://nx.dev/nx-api/node?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## 🐳 Docker Production Build
 
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+To build the Docker images for production using Nx:
+
+```bash
+# Build API Gateway
+pnpm nx run api-gateway:docker:build
+
+# Build Auth Service
+pnpm nx run auth-service:docker:build
+
+# Build Appointment Service
+pnpm nx run appointment-service:docker:build
+```
+
+---
+
+
+## 🤝 Contributing
+
+1.  Fork the repository.
+2.  Create your feature branch (`git checkout -b feat/amazing-feature`).
+3.  Commit your changes (`git commit -m 'feat: add amazing feature'`).
+4.  Push to the branch (`git push origin feat/amazing-feature`).
+5.  Open a Pull Request.
+
+---
+
+**License**
+MIT

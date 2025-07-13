@@ -17,7 +17,7 @@
           "format": [
             "cjs"
           ],
-          "bundle": false,
+          "bundle": true,
           "main": "apps/appointment-service/src/main.ts",
           "tsConfig": "apps/appointment-service/tsconfig.app.json",
           "assets": [
