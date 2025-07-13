@@ -19,6 +19,8 @@ import {
 } from '@/hrms-server/common';
 import { createClient, RedisClientType } from 'redis';
 import { RedisStore } from 'rate-limit-redis';
+import helmet from 'helmet';
+import cors from 'cors';
 
 async function startServer() {
   const url = getEnvVar('APP_URL');
@@ -78,11 +80,17 @@ async function startServer() {
   client.on('error', (err) =>
     logger.error(`Redis client error: ${err.message}`)
   );
+  const corsOptions = {
+    origin: getEnvVar('FRONTEND_URL'),
+    optionsSuccessStatus: 200,
+  };
 
   await client.connect();
 
   const app = express();
   app.use(expressLogger);
+  app.use(helmet());
+  app.use(cors(corsOptions));
   const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 100,
